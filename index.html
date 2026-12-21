@@ -21,6 +21,7 @@ h1{font-size:22px;margin:0;color:#2f4a66;font-weight:700}
 .card h2 .n{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:#2f5d80;background:var(--blue)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
 label.f{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:4px}
+select{padding:8px 10px;border:1px solid #d6e6f2;border-radius:12px;font-size:14px;color:var(--ink);background:#fff;outline:none}
 input[type=number]{width:96px;padding:8px 10px;border:1px solid #d6e6f2;border-radius:12px;font-size:14px;color:var(--ink);background:#fff;outline:none}
 input[type=number]:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(169,214,245,.5)}
 input[type=checkbox]{accent-color:#6fb3e0;width:16px;height:16px;vertical-align:-3px}
@@ -35,17 +36,17 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
 .warn{color:#b0702a}.ok{color:#3f8f6f;font-weight:600}
 #preview{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-height:420px;overflow:auto;padding:4px 6px 4px 0}
 .lab{background:#fff;border:1px dashed #a9bccb;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border-radius:2px}
-.lab .in{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;width:100%;padding:0 1.2mm;
- font-family:"Arial Narrow","Liberation Sans Narrow","Roboto Condensed",Arial,sans-serif;color:#000}
+.lab .in{display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;color:#000}
+.lab .grp{flex:none;display:flex;align-items:baseline;white-space:nowrap;transform-origin:center center}
 .lab .k{font-weight:400}
-.lab .v{font-weight:700;letter-spacing:.2px}
+.lab .v{font-weight:700}
 .lab.rot .in{transform:rotate(180deg)}
 .lab.bad{outline:2px solid #e58a8a}
 #preview .lab{box-shadow:0 2px 8px rgba(120,160,190,.2)}
 .tip{font-size:12px;color:var(--ink2);margin-top:12px;line-height:1.55}
 #printarea{display:none}
 @media print{
- body{background:#fff!important}.wrap{display:none!important}
+ html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}.wrap{display:none!important}
  #printarea{display:block}
  #printarea .lab{border:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page}
  #printarea .lab:last-child{page-break-after:auto;break-after:auto}
@@ -72,10 +73,14 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
 <div class="row">
  <label class="f">กว้าง (mm)<input type="number" id="w" value="55" step="0.5"></label>
  <label class="f">สูง (mm)<input type="number" id="h" value="10" step="0.5"></label>
- <label class="f">ขนาดตัวเลข (pt)<input type="number" id="fs" value="11" step="0.5"></label>
- <label class="f">ขนาดคำ So ID / FF ID (pt)<input type="number" id="fk" value="7" step="0.5"></label>
- <label class="f">ขอบซ้าย-ขวา (mm)<input type="number" id="pad" value="1.2" step="0.1"></label>
+ <label class="f">ขนาดตัวเลข (pt)<input type="number" id="fs" value="15.5" step="0.5"></label>
+ <label class="f">ขนาดคำ So ID / FF ID (pt)<input type="number" id="fk" value="9.5" step="0.5"></label>
+ <label class="f">ความกว้างตัวอักษร (%)<input type="number" id="sx" value="52" step="1"></label>
+ <label class="f">ช่องไฟ (mm)<input type="number" id="gap" value="1.4" step="0.1"></label>
+ <label class="f">เลื่อนขวา (mm)<input type="number" id="dx" value="0" step="0.1"></label>
  <label class="f">เลื่อนลง (mm)<input type="number" id="dy" value="0" step="0.1"></label>
+ <label class="f">วิธีพิมพ์<select id="mode"><option value="img">ภาพคมชัด (แนะนำ)</option><option value="text">ตัวอักษร</option></select></label>
+ <label class="f">ความละเอียดเครื่องพิมพ์<select id="dpi"><option value="203">203 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
  <label style="font-size:13px"><input type="checkbox" id="rot"> กลับหัว 180°</label>
 </div>
 </div>
@@ -88,7 +93,7 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
  <button class="sec" id="print1">พิมพ์ทดสอบ 1 ดวง</button>
 </div>
 <div class="tip">
-ในหน้าต่างพิมพ์ของ Chrome/Edge: เลือกเครื่องพิมพ์ Label → Margins = None → Scale = 100% → ปิด Headers and footers
+ถ้าพิมพ์ออกมาไม่คมให้ตั้ง "ความละเอียดเครื่องพิมพ์" ให้ตรงกับรุ่นของเครื่อง (ส่วนใหญ่ 203 หรือ 300 dpi) ถ้าตัวหนังสือกลับหัวให้ติ๊ก "กลับหัว 180°" ระบบจะจำค่าที่ตั้งไว้ให้<br>ในหน้าต่างพิมพ์ของ Chrome/Edge: เลือกเครื่องพิมพ์ Label → Margins = None → Scale = 100% → ปิด Headers and footers
  ถ้าไดรเวอร์เครื่องพิมพ์ถามขนาดกระดาษ ให้ตั้งเป็น 55 x 10 mm (หรือ Custom ตามที่ไดรเวอร์มี)
 </div>
 </div>
@@ -131,12 +136,16 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 $('clear').onclick=()=>{rows=[];$('file').value='';setMsg('');render();};
 function labelEl(r,preview){
   const d=document.createElement('div');d.className='lab'+($('rot').checked?' rot':'');
-  const w=+$('w').value,h=+$('h').value,fs=+$('fs').value,fk=+$('fk').value,pad=+$('pad').value,dy=+$('dy').value;
-  d.style.width=w+'mm';d.style.height=h+'mm';
+  const w=+$('w').value,h=+$('h').value,fs=+$('fs').value,fk=+$('fk').value,sx=(+$('sx').value)/100,gap=+$('gap').value,dx=+$('dx').value,dy=+$('dy').value;
+  d.style.width=w+'mm';d.style.height=(preview===true?(h-0.4):h)+'mm';
   if(!/^\d{10}$/.test(r[0])||!/^\d{10}$/.test(r[1]))d.classList.add('bad');
-  const i=document.createElement('div');i.className='in';i.style.padding='0 '+pad+'mm';i.style.paddingTop=dy+'mm';
-  i.innerHTML='<span class="k" style="font-size:'+fk+'pt">So ID</span><span class="v" style="font-size:'+fs+'pt">'+r[0]+
+  const i=document.createElement('div');i.className='in';
+  const g=document.createElement('div');g.className='grp';g.style.gap=gap/sx+'mm';
+  g.style.transform='translate('+dx+'mm,'+dy+'mm) scaleX('+sx+')';
+  g.style.transformOrigin='center center';
+  g.innerHTML='<span class="k" style="font-size:'+fk+'pt">So ID</span><span class="v" style="font-size:'+fs+'pt">'+r[0]+
    '</span><span class="k" style="font-size:'+fk+'pt">FF ID</span><span class="v" style="font-size:'+fs+'pt">'+r[1]+'</span>';
+  i.appendChild(g);
   d.appendChild(i);return d;}
 function render(){
   $('pagecss').textContent='@page{size:'+$('w').value+'mm '+$('h').value+'mm;margin:0}';
@@ -147,10 +156,36 @@ function render(){
     const box=document.createElement('div');const l=labelEl(r);l.style.zoom=z;box.appendChild(l);
     wrap.appendChild(n);wrap.appendChild(box);p.appendChild(wrap);});
   $('count').textContent=rows.length?('('+rows.length+' ดวง)'):'(ยังไม่มีข้อมูล)';}
-['w','h','fs','fk','pad','dy','rot'].forEach(id=>$(id).oninput=render);
-function doPrint(list){const a=$('printarea');a.innerHTML='';list.forEach(r=>a.appendChild(labelEl(r)));
+const IDS=['w','h','fs','fk','sx','gap','dx','dy','rot','mode','dpi'];
+try{const s=JSON.parse(localStorage.getItem('labelSettings')||'{}');IDS.forEach(id=>{if(id in s){const e=$(id);if(e.type==='checkbox')e.checked=s[id];else e.value=s[id];}});}catch(e){}
+function save(){try{const s={};IDS.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('labelSettings',JSON.stringify(s));}catch(e){}}
+IDS.forEach(id=>{$(id).oninput=()=>{save();render();};$(id).onchange=$(id).oninput;});
+function canvasFor(r){
+  const w=+$('w').value,h=+$('h').value-0.4,fs=+$('fs').value,fk=+$('fk').value,sx=(+$('sx').value)/100,gap=+$('gap').value,dx=+$('dx').value,dy=+$('dy').value,dpi=+$('dpi').value;
+  const pxmm=dpi/25.4,W=Math.round(w*pxmm),H=Math.round(h*pxmm);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if($('rot').checked){x.translate(W,H);x.rotate(Math.PI);}
+  const fam='Arial,"Liberation Sans",Helvetica,sans-serif',pt=dpi/72;
+  const fK=fk*pt+'px',fV=fs*pt;
+  const items=[['So ID','400 '+fK+' '+fam],[r[0],'700 '+fV+'px '+fam],['FF ID','400 '+fK+' '+fam],[r[1],'700 '+fV+'px '+fam]];
+  const gp=gap*pxmm/sx;let wd=items.map(i=>{x.font=i[1];return x.measureText(i[0]).width});
+  const total=wd.reduce((a,b)=>a+b,0)+gp*3;
+  const base=H/2+0.716*fV/2+dy*pxmm;
+  x.save();x.scale(sx,1);x.fillStyle='#000';x.textBaseline='alphabetic';
+  let px=(W/sx-total)/2+dx*pxmm/sx;
+  items.forEach((i,n)=>{x.font=i[1];x.fillText(i[0],px,base);px+=wd[n]+gp;});
+  x.restore();
+  const d=x.getImageData(0,0,W,H),a=d.data;
+  for(let i=0;i<a.length;i+=4){const v=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)<150?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}
+  x.putImageData(d,0,0);return c.toDataURL('image/png');}
+function doPrint(list){const a=$('printarea');a.innerHTML='';
   $('pagecss').textContent='@page{size:'+$('w').value+'mm '+$('h').value+'mm;margin:0}';
-  setTimeout(()=>window.print(),50);}
+  if($('mode').value==='text'){list.forEach(r=>a.appendChild(labelEl(r,true)));setTimeout(()=>window.print(),50);return;}
+  let pending=list.length;
+  list.forEach(r=>{const d=document.createElement('div');d.className='lab';d.style.width=$('w').value+'mm';d.style.height=(+$('h').value-0.4)+'mm';
+    const im=new Image();im.style.cssText='width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges';
+    im.onload=()=>{if(--pending===0)setTimeout(()=>window.print(),80)};im.src=canvasFor(r);d.appendChild(im);a.appendChild(d);});}
 $('print').onclick=()=>rows.length?doPrint(rows):alert('ยังไม่มีข้อมูล');
 $('print1').onclick=()=>rows.length?doPrint([rows[0]]):alert('ยังไม่มีข้อมูล');
 render();
