@@ -3,46 +3,75 @@
 <title>Label Printer 55x10 mm - So ID / FF ID</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f2f3f5;color:#222}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:0 0 4px}
-.sub{color:#666;font-size:13px;margin-bottom:14px}
-.card{background:#fff;border:1px solid #d9dce1;border-radius:8px;padding:14px;margin-bottom:14px}
-.card h2{font-size:15px;margin:0 0 10px}
+:root{--ink:#06304a;--ink2:#2c627f;--aqua:#12c2d9;--sea:#0a7fc4;--deep:#0b4f8f}
+html{min-height:100%}
+body{margin:0;font-family:"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;
+ background:linear-gradient(160deg,#c9f3f7 0%,#7fd6ec 30%,#3aa7dd 62%,#1b6fb8 100%) fixed}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.75;z-index:0;pointer-events:none}
+.b1{width:420px;height:420px;background:#fff6c9;top:-120px;right:-80px;opacity:.55}
+.b2{width:480px;height:480px;background:#00e0d0;bottom:-160px;left:-120px;opacity:.5}
+.b3{width:340px;height:340px;background:#0a6fd6;top:38%;left:55%;opacity:.45}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 18px 48px}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+ background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25));
+ border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 24px rgba(8,80,140,.25),inset 0 1px 0 #fff}
+h1{font-size:24px;margin:0;letter-spacing:.2px;color:#04304d;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.sub{color:#18506e;font-size:13px;margin-top:3px}
+.card{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.22));
+ backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+ border:1px solid rgba(255,255,255,.65);border-radius:22px;padding:18px 20px;margin-bottom:16px;
+ box-shadow:0 12px 36px rgba(6,70,120,.22),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25)}
+.card h2{font-size:15px;margin:0 0 12px;color:#05466b;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:#fff;
+ background:linear-gradient(145deg,var(--aqua),var(--sea));box-shadow:0 2px 6px rgba(10,127,196,.45)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
-label.f{display:flex;flex-direction:column;font-size:12px;color:#555;gap:3px}
-input[type=number]{width:90px;padding:6px;border:1px solid #bbb;border-radius:4px;font-size:14px}
-textarea{width:100%;height:130px;font-family:Consolas,monospace;font-size:13px;padding:8px;border:1px solid #bbb;border-radius:4px}
-button{padding:9px 16px;border:0;border-radius:6px;background:#1f6feb;color:#fff;font-size:14px;cursor:pointer}
-button.sec{background:#e6e8ec;color:#222}
-button:hover{filter:brightness(.93)}
-.msg{font-size:13px;margin-top:8px}
-.warn{color:#b45309}.ok{color:#15803d}
-#preview{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.lab{background:#fff;border:1px dashed #888;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.pv{transform-origin:left top}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:4px}
+input[type=number]{width:96px;padding:8px 10px;border:1px solid rgba(255,255,255,.8);border-radius:12px;font-size:14px;color:var(--ink);
+ background:rgba(255,255,255,.55);outline:none;box-shadow:inset 0 1px 3px rgba(6,70,120,.12)}
+input[type=number]:focus{border-color:var(--aqua);box-shadow:0 0 0 3px rgba(18,194,217,.3)}
+input[type=checkbox]{accent-color:var(--sea);width:16px;height:16px;vertical-align:-3px}
+input[type=file]{font-size:13px;color:var(--ink2);padding:10px;border:1.5px dashed rgba(255,255,255,.95);border-radius:16px;
+ background:rgba(255,255,255,.3);max-width:100%}
+input[type=file]::file-selector-button{margin-right:12px;padding:9px 16px;border:0;border-radius:999px;color:#fff;font-size:14px;cursor:pointer;
+ background:linear-gradient(145deg,#25d3e6,#0a7fc4);box-shadow:0 4px 12px rgba(10,127,196,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+button{padding:10px 20px;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font-size:14px;cursor:pointer;
+ background:linear-gradient(145deg,#25d3e6,#0a7fc4 70%,#0b5fb0);
+ box-shadow:0 6px 16px rgba(10,110,190,.4),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .12s,filter .12s}
+button.sec{color:#05466b;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.45));
+ box-shadow:0 4px 12px rgba(6,70,120,.15),inset 0 1px 0 #fff}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.msg{font-size:13px;margin-top:10px;padding:0;color:#18506e}
+.msg:empty{display:none}
+.warn{color:#9a5200}.ok{color:#04704f;font-weight:600}
+#preview{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-height:420px;overflow:auto;padding:4px 6px 4px 0}
+.lab{background:#fff;border:1px dashed #6a8fa6;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border-radius:2px}
 .lab .in{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;width:100%;padding:0 1.2mm;
  font-family:"Arial Narrow","Liberation Sans Narrow","Roboto Condensed",Arial,sans-serif;color:#000}
 .lab .k{font-weight:400}
 .lab .v{font-weight:700;letter-spacing:.2px}
 .lab.rot .in{transform:rotate(180deg)}
 .lab.bad{outline:2px solid #e11d48}
+#preview .lab{box-shadow:0 4px 14px rgba(6,70,120,.25)}
+.tip{font-size:12px;color:#18506e;margin-top:12px;line-height:1.55}
 #printarea{display:none}
 @media print{
- body{background:#fff}.wrap{display:none}
+ body{background:#fff!important}.wrap,.blob{display:none!important}
  #printarea{display:block}
- #printarea .lab{border:0;page-break-after:always;break-after:page}
+ #printarea .lab{border:0;box-shadow:none;border-radius:0;page-break-after:always;break-after:page}
  #printarea .lab:last-child{page-break-after:auto;break-after:auto}
 }
 </style>
 <style id="pagecss"></style>
 </head><body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="wrap">
-<h1>พิมพ์ Label  So ID / FF ID</h1>
-<div class="sub">เลือกไฟล์ Excel (.xlsx) ที่มีคอลัมน์ Sales Order ID และ Fulfillment Id  1 แถวข้อมูล = 1 ดวง (แถวซ้ำจะพิมพ์ซ้ำตามจำนวนแถว)</div>
+<div class="hero"><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a6fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6" r="3" fill="#ffd36a" stroke="#f0a500"/></svg></div><div><h1>พิมพ์ Label  So ID / FF ID</h1>
+<div class="sub">เลือกไฟล์ Excel (.xlsx) ที่มีคอลัมน์ Sales Order ID และ Fulfillment Id  1 แถวข้อมูล = 1 ดวง (แถวซ้ำจะพิมพ์ซ้ำตามจำนวนแถว)</div></div></div>
 
 <div class="card">
-<h2>1) นำข้อมูลเข้า</h2>
+<h2><span class="n">1</span>นำข้อมูลเข้า</h2>
 <div class="row">
  <input type="file" id="file" accept=".xlsx,.xls,.csv">
  <button class="sec" id="clear">ล้าง</button>
@@ -51,7 +80,7 @@ button:hover{filter:brightness(.93)}
 </div>
 
 <div class="card">
-<h2>2) ตั้งค่า Label</h2>
+<h2><span class="n">2</span>ตั้งค่า Label</h2>
 <div class="row">
  <label class="f">กว้าง (mm)<input type="number" id="w" value="55" step="0.5"></label>
  <label class="f">สูง (mm)<input type="number" id="h" value="10" step="0.5"></label>
@@ -64,13 +93,13 @@ button:hover{filter:brightness(.93)}
 </div>
 
 <div class="card">
-<h2>3) ตัวอย่าง <span id="count" style="font-weight:400;color:#666"></span></h2>
+<h2><span class="n">3</span>ตัวอย่าง <span id="count" style="font-weight:400;color:#666"></span></h2>
 <div id="preview"></div>
 <div class="row" style="margin-top:12px">
  <button id="print">พิมพ์ทั้งหมด</button>
  <button class="sec" id="print1">พิมพ์ทดสอบ 1 ดวง</button>
 </div>
-<div class="msg" style="color:#555">
+<div class="tip">
 ในหน้าต่างพิมพ์ของ Chrome/Edge: เลือกเครื่องพิมพ์ Label → Margins = None → Scale = 100% → ปิด Headers and footers
  ถ้าไดรเวอร์เครื่องพิมพ์ถามขนาดกระดาษ ให้ตั้งเป็น 55 x 10 mm (หรือ Custom ตามที่ไดรเวอร์มี)
 </div>
