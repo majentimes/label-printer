@@ -80,7 +80,7 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
  <label class="f">เลื่อนขวา (mm)<input type="number" id="dx" value="0" step="0.1"></label>
  <label class="f">เลื่อนลง (mm)<input type="number" id="dy" value="0" step="0.1"></label>
  <label class="f">วิธีพิมพ์<select id="mode"><option value="img">ภาพคมชัด (แนะนำ)</option><option value="text">ตัวอักษร</option></select></label>
- <label class="f">ความละเอียดเครื่องพิมพ์<select id="dpi"><option value="203">203 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
+ <label class="f">ความละเอียดเครื่องพิมพ์<select id="dpi"><option value="203">203 dpi</option><option value="300">300 dpi</option><option value="600" selected>600 dpi</option></select></label>
  <label class="f">การหมุน<select id="rot"><option value="0">ปกติ</option><option value="180">กลับหัว 180°</option></select></label>
 </div>
 </div>
@@ -540,8 +540,8 @@ function render(){
     wrap.appendChild(n);wrap.appendChild(box);p.appendChild(wrap);});
   $('count').textContent=rows.length?('('+rows.length+' ดวง)'):'(ยังไม่มีข้อมูล)';}
 const IDS=['w','h','fs','fk','sx','gap','dx','dy','rot','mode','dpi'];
-try{const s=JSON.parse(localStorage.getItem('labelSettings4')||'{}');IDS.forEach(id=>{if(id in s){const e=$(id);if(e.type==='checkbox')e.checked=s[id];else e.value=s[id];}});}catch(e){}
-function save(){try{const s={};IDS.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('labelSettings4',JSON.stringify(s));}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('labelSettings5')||'{}');IDS.forEach(id=>{if(id in s){const e=$(id);if(e.type==='checkbox')e.checked=s[id];else e.value=s[id];}});}catch(e){}
+function save(){try{const s={};IDS.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('labelSettings5',JSON.stringify(s));}catch(e){}}
 IDS.forEach(id=>{$(id).oninput=()=>{save();render();};$(id).onchange=$(id).oninput;});
 function canvasFor(r,dpiOv,full){
   const red=full?0:0.4,rv=rotV();let w=+$('w').value-(rv%180?red:0),h=+$('h').value-(rv%180?0:red);
