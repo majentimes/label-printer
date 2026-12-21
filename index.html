@@ -81,7 +81,7 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
  <label class="f">เลื่อนลง (mm)<input type="number" id="dy" value="0" step="0.1"></label>
  <label class="f">วิธีพิมพ์<select id="mode"><option value="img">ภาพคมชัด (แนะนำ)</option><option value="text">ตัวอักษร</option></select></label>
  <label class="f">ความละเอียดเครื่องพิมพ์<select id="dpi"><option value="203">203 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
- <label style="font-size:13px"><input type="checkbox" id="rot"> กลับหัว 180°</label>
+ <label class="f">หมุน<select id="rot"><option value="0">ปกติ 0°</option><option value="90">90° (ตามเข็ม)</option><option value="180">180° (กลับหัว)</option><option value="270">270° (ทวนเข็ม)</option></select></label>
 </div>
 </div>
 
@@ -94,7 +94,7 @@ button:hover{filter:brightness(.97);transform:translateY(-1px)}
  <button class="sec" id="pdf">ดาวน์โหลด PDF (ความละเอียดสูง 600 dpi)</button>
 </div>
 <div class="tip">
-ถ้าพิมพ์จากเว็บไม่คม ให้กด "ดาวน์โหลด PDF" แล้วเปิดไฟล์พิมพ์จากโปรแกรมอ่าน PDF แทน หรือตั้ง "ความละเอียดเครื่องพิมพ์" ให้ตรงกับรุ่นของเครื่อง (ส่วนใหญ่ 203 หรือ 300 dpi) ถ้าตัวหนังสือกลับหัวให้ติ๊ก "กลับหัว 180°" ระบบจะจำค่าที่ตั้งไว้ให้<br>ในหน้าต่างพิมพ์ของ Chrome/Edge: เลือกเครื่องพิมพ์ Label → Margins = None → Scale = 100% → ปิด Headers and footers
+ถ้าพิมพ์จากเว็บไม่คม ให้กด "ดาวน์โหลด PDF" แล้วเปิดไฟล์พิมพ์จากโปรแกรมอ่าน PDF แทน หรือตั้ง "ความละเอียดเครื่องพิมพ์" ให้ตรงกับรุ่นของเครื่อง (ส่วนใหญ่ 203 หรือ 300 dpi) ถ้าตัวหนังสือกลับหัวหรือเอียง ให้เลือก "หมุน" 180° หรือ 90° (โหมด 90° และ 270° จะพิมพ์แบบภาพเสมอ) ระบบจะจำค่าที่ตั้งไว้ให้<br>ในหน้าต่างพิมพ์ของ Chrome/Edge: เลือกเครื่องพิมพ์ Label → Margins = None → Scale = 100% → ปิด Headers and footers
  ถ้าไดรเวอร์เครื่องพิมพ์ถามขนาดกระดาษ ให้ตั้งเป็น 55 x 10 mm (หรือ Custom ตามที่ไดรเวอร์มี)
 </div>
 </div>
@@ -510,7 +510,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   setRows(parseTable(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})),f.name);};
 $('clear').onclick=()=>{rows=[];$('file').value='';setMsg('');render();};
 function labelEl(r,preview){
-  const d=document.createElement('div');d.className='lab'+($('rot').checked?' rot':'');
+  const d=document.createElement('div');d.className='lab'+($('rot').value==='180'?' rot':'');
   const w=+$('w').value,h=+$('h').value,fs=+$('fs').value,fk=+$('fk').value,sx=(+$('sx').value)/100,gap=+$('gap').value,dx=+$('dx').value,dy=+$('dy').value;
   d.style.width=w+'mm';d.style.height=(preview===true?(h-0.4):h)+'mm';
   if(!/^\d{10}$/.test(r[0])||!/^\d{10}$/.test(r[1]))d.classList.add('bad');
@@ -522,25 +522,33 @@ function labelEl(r,preview){
    '</span><span class="k" style="font-size:'+fk+'pt">FF ID</span><span class="v" style="font-size:'+fs+'pt">'+r[1]+'</span>';
   i.appendChild(g);
   d.appendChild(i);return d;}
+function rotV(){return +$('rot').value||0}
+function pageDims(){const w=+$('w').value,h=+$('h').value;return rotV()%180?[h,w]:[w,h]}
 function render(){
-  $('pagecss').textContent='@page{size:'+$('w').value+'mm '+$('h').value+'mm;margin:0}';
+  const [pw,ph]=pageDims();
+  $('pagecss').textContent='@page{size:'+pw+'mm '+ph+'mm;margin:0}';
   const p=$('preview');p.innerHTML='';
-  const z=Math.min(3.2,860/(+$('w').value*3.78));
+  const port=rotV()%180!==0;p.style.flexDirection=port?'row':'column';p.style.flexWrap=port?'wrap':'nowrap';
+  const z=Math.min(3.2,860/(Math.max(+$('w').value,+$('h').value)*3.78));
   rows.forEach((r,idx)=>{const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px;align-items:center';
     const n=document.createElement('span');n.textContent=idx+1;n.style.cssText='font-size:11px;color:#888;width:22px;text-align:right';
-    const box=document.createElement('div');const l=labelEl(r);l.style.zoom=z;box.appendChild(l);
+    const box=document.createElement('div');let l;
+    if(port){l=document.createElement('div');l.className='lab';l.style.width=pw+'mm';l.style.height=ph+'mm';
+      const im=new Image();im.style.cssText='width:100%;height:100%;display:block';im.src=canvasFor(r,300,true);l.appendChild(im);}
+    else l=labelEl(r);
+    l.style.zoom=z;box.appendChild(l);
     wrap.appendChild(n);wrap.appendChild(box);p.appendChild(wrap);});
   $('count').textContent=rows.length?('('+rows.length+' ดวง)'):'(ยังไม่มีข้อมูล)';}
 const IDS=['w','h','fs','fk','sx','gap','dx','dy','rot','mode','dpi'];
-try{const s=JSON.parse(localStorage.getItem('labelSettings2')||'{}');IDS.forEach(id=>{if(id in s){const e=$(id);if(e.type==='checkbox')e.checked=s[id];else e.value=s[id];}});}catch(e){}
-function save(){try{const s={};IDS.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('labelSettings2',JSON.stringify(s));}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('labelSettings3')||'{}');IDS.forEach(id=>{if(id in s){const e=$(id);if(e.type==='checkbox')e.checked=s[id];else e.value=s[id];}});}catch(e){}
+function save(){try{const s={};IDS.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('labelSettings3',JSON.stringify(s));}catch(e){}}
 IDS.forEach(id=>{$(id).oninput=()=>{save();render();};$(id).onchange=$(id).oninput;});
 function canvasFor(r,dpiOv,full){
-  const w=+$('w').value,h=+$('h').value-(full?0:0.4),fs=+$('fs').value,fk=+$('fk').value,sx=(+$('sx').value)/100,gap=+$('gap').value,dx=+$('dx').value,dy=+$('dy').value,dpi=dpiOv||+$('dpi').value;
+  const red=full?0:0.4,rv=rotV();let w=+$('w').value-(rv%180?red:0),h=+$('h').value-(rv%180?0:red);
+  const fs=+$('fs').value,fk=+$('fk').value,sx=(+$('sx').value)/100,gap=+$('gap').value,dx=+$('dx').value,dy=+$('dy').value,dpi=dpiOv||+$('dpi').value;
   const pxmm=dpi/25.4,W=Math.round(w*pxmm),H=Math.round(h*pxmm);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  if($('rot').checked){x.translate(W,H);x.rotate(Math.PI);}
   const fam='Arial,"Liberation Sans",Helvetica,sans-serif',pt=dpi/72;
   const fK=fk*pt+'px',fV=fs*pt;
   const items=[['So ID','700 '+fK+' '+fam],[r[0],'700 '+fV+'px '+fam],['FF ID','700 '+fK+' '+fam],[r[1],'700 '+fV+'px '+fam]];
@@ -553,19 +561,25 @@ function canvasFor(r,dpiOv,full){
   x.restore();
   const d=x.getImageData(0,0,W,H),a=d.data;
   for(let i=0;i<a.length;i+=4){const v=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)<150?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}
-  x.putImageData(d,0,0);return c.toDataURL('image/png');}
+  x.putImageData(d,0,0);
+  if(!rv)return c.toDataURL('image/png');
+  const o=document.createElement('canvas');const sw=rv%180;o.width=sw?H:W;o.height=sw?W:H;const y=o.getContext('2d');
+  y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);
+  if(rv===90){y.translate(H,0);y.rotate(Math.PI/2);}else if(rv===180){y.translate(W,H);y.rotate(Math.PI);}else{y.translate(0,W);y.rotate(-Math.PI/2);}
+  y.drawImage(c,0,0);return o.toDataURL('image/png');}
 function doPrint(list){const a=$('printarea');a.innerHTML='';
-  $('pagecss').textContent='@page{size:'+$('w').value+'mm '+$('h').value+'mm;margin:0}';
-  if($('mode').value==='text'){list.forEach(r=>a.appendChild(labelEl(r,true)));setTimeout(()=>window.print(),50);return;}
+  const [pw,ph]=pageDims();
+  $('pagecss').textContent='@page{size:'+pw+'mm '+ph+'mm;margin:0}';
+  if($('mode').value==='text'&&rotV()%180===0){list.forEach(r=>a.appendChild(labelEl(r,true)));setTimeout(()=>window.print(),50);return;}
   let pending=list.length;
-  list.forEach(r=>{const d=document.createElement('div');d.className='lab';d.style.width=$('w').value+'mm';d.style.height=(+$('h').value-0.4)+'mm';
+  list.forEach(r=>{const d=document.createElement('div');d.className='lab';d.style.width=pw+'mm';d.style.height=(ph-0.4)+'mm';
     const im=new Image();im.style.cssText='width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges';
     im.onload=()=>{if(--pending===0)setTimeout(()=>window.print(),80)};im.src=canvasFor(r);d.appendChild(im);a.appendChild(d);});}
 $('pdf').onclick=async()=>{
   if(!rows.length)return alert('ยังไม่มีข้อมูล');
-  const w=+$('w').value,h=+$('h').value,{jsPDF}=window.jspdf;
-  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:[w,h],compress:true});
-  for(let i=0;i<rows.length;i++){if(i)doc.addPage([w,h],'landscape');
+  const [w,h]=pageDims(),{jsPDF}=window.jspdf,ori=h>w?'portrait':'landscape';
+  const doc=new jsPDF({orientation:ori,unit:'mm',format:[w,h],compress:true});
+  for(let i=0;i<rows.length;i++){if(i)doc.addPage([w,h],ori);
     doc.addImage(canvasFor(rows[i],600,true),'PNG',0,0,w,h,undefined,'FAST');
     if(i%5===4)await new Promise(r=>setTimeout(r));}
   doc.save('Label_'+w+'x'+h+'_'+rows.length+'ดวง.pdf');};
