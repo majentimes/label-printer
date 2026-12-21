@@ -39,17 +39,14 @@ button:hover{filter:brightness(.93)}
 </head><body>
 <div class="wrap">
 <h1>พิมพ์ Label  So ID / FF ID</h1>
-<div class="sub">ไฟล์เดียวใช้ได้ออฟไลน์ ไม่ต้องติดตั้งโปรแกรม  1 แถวข้อมูล = 1 ดวง (แถวซ้ำจะพิมพ์ซ้ำตามจำนวนแถว)</div>
+<div class="sub">เลือกไฟล์ Excel (.xlsx) ที่มีคอลัมน์ Sales Order ID และ Fulfillment Id  1 แถวข้อมูล = 1 ดวง (แถวซ้ำจะพิมพ์ซ้ำตามจำนวนแถว)</div>
 
 <div class="card">
 <h2>1) นำข้อมูลเข้า</h2>
 <div class="row">
  <input type="file" id="file" accept=".xlsx,.xls,.csv">
- <span style="font-size:12px;color:#666">หรือ คัดลอก 2 คอลัมน์ (Sales Order ID, Fulfillment Id) จาก Excel มาวางด้านล่าง</span>
+ <button class="sec" id="clear">ล้าง</button>
 </div>
-<textarea id="paste" placeholder="วางตรงนี้ เช่น&#10;8001852113	3002072943&#10;8001670115	3001833151" style="margin-top:8px"></textarea>
-<div class="row" style="margin-top:8px"><button class="sec" id="loadPaste">อ่านข้อมูลที่วาง</button>
-<button class="sec" id="clear">ล้าง</button></div>
 <div class="msg" id="msg"></div>
 </div>
 
@@ -114,9 +111,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
   const ws=wb.Sheets[wb.SheetNames[0]];
   setRows(parseTable(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})),f.name);};
-$('loadPaste').onclick=()=>{const t=$('paste').value.split(/\r?\n/).filter(x=>x.trim()).map(l=>l.split(/\t|,|;|\s{2,}|\s/).filter(x=>x!==''));
-  setRows(parseTable(t),'ข้อมูลที่วาง');};
-$('clear').onclick=()=>{rows=[];$('paste').value='';$('file').value='';setMsg('');render();};
+$('clear').onclick=()=>{rows=[];$('file').value='';setMsg('');render();};
 function labelEl(r,preview){
   const d=document.createElement('div');d.className='lab'+($('rot').checked?' rot':'');
   const w=+$('w').value,h=+$('h').value,fs=+$('fs').value,fk=+$('fk').value,pad=+$('pad').value,dy=+$('dy').value;
